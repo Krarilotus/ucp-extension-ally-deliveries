@@ -14,4 +14,4 @@ Kann eine Lieferung nicht gesendet werden, etwa weil die Güter fehlen, erschein
 
 **Liefersteuer:** Bei jeder Wiederholung geht dieser Anteil der Güter unterwegs verloren, auf ganze Güter aufgerundet. Die erste Lieferung ist kostenlos.
 
-Wiederholte Lieferungen bleiben in Spielständen erhalten und funktionieren im Mehrspielermodus.
+Wiederholte Lieferungen bleiben in Spielständen erhalten.

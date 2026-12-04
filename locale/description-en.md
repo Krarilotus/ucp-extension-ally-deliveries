@@ -14,4 +14,4 @@ If a delivery cannot be sent, for example because you lack the goods, a short me
 
 **Delivery tax:** each repeat loses this share of its goods on the way, rounded up to whole goods. The first delivery is free.
 
-Repeated deliveries are kept in saved games and work in multiplayer.
+Repeated deliveries are kept in saved games.
