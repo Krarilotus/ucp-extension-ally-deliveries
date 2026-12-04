@@ -2,11 +2,11 @@
 
 Send goods to an ally again and again without clicking each time.
 
-In the Allies menu, open **Send Goods**, pick a good and an amount, choose **Monthly**, **Quarterly** or **Yearly** under **Repeat**, and confirm with the thumbs-up. This first delivery goes out at once. The next ones follow every month, quarter or year.
+In the Allies menu, open **Send Goods**, pick a good and an amount, choose **Monthly**, **Quarterly** or **Yearly** in the drop-down beside the circular arrow, and confirm with the thumbs-up. This first delivery goes out at once. The next ones follow every month, quarter or year.
 
 ![Send Goods with the Repeat choice](preview-send.png)
 
-The goods you send repeatedly show as small icons under each ally's portrait. To change a repeat, pick that good again: **Repeat** shows its current setting. **None** stops it. Each ally can receive at most 3 repeated goods.
+The goods you send repeatedly show as small icons under each ally's portrait. To change a repeat, pick that good again: the drop-down shows its current setting. **Once** stops it. Each ally can receive at most 3 repeated goods; the line under the drop-down shows how many are used.
 
 ![Repeated goods under the ally portraits](preview-allies.png)
 

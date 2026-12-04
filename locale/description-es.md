@@ -6,7 +6,7 @@ En el menú Aliados, abre **Enviar mercancías**, elige una mercancía y una can
 
 ![Enviar mercancías con la opción Repetir](preview-send.png)
 
-Las mercancías que envías de forma repetida aparecen como pequeños iconos bajo el retrato de cada aliado. Para cambiar una repetición, vuelve a elegir esa mercancía: **Repetir** muestra su ajuste actual. **Ninguno** la detiene. Cada aliado puede recibir como máximo 3 mercancías repetidas.
+Las mercancías que envías de forma repetida aparecen como pequeños iconos bajo el retrato de cada aliado. Para cambiar una repetición, vuelve a elegir esa mercancía: **Repetir** muestra su ajuste actual. **Una vez** la detiene. Cada aliado puede recibir como máximo 3 mercancías repetidas.
 
 ![Mercancías repetidas bajo los retratos de los aliados](preview-allies.png)
 

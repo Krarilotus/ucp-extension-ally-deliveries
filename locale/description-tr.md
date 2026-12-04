@@ -6,7 +6,7 @@ Müttefikler menüsünde **Mal Gönder** bölümünü açın, bir mal ve miktar 
 
 ![Tekrar seçeneğiyle Mal Gönder menüsü](preview-send.png)
 
-Tekrarlı gönderdiğiniz mallar her müttefikin portresinin altında küçük simgeler olarak görünür. Bir tekrarı değiştirmek için o malı yeniden seçin: **Tekrar** mevcut ayarı gösterir. **Yok** tekrarı durdurur. Her müttefik en fazla 3 tekrarlı mal alabilir.
+Tekrarlı gönderdiğiniz mallar her müttefikin portresinin altında küçük simgeler olarak görünür. Bir tekrarı değiştirmek için o malı yeniden seçin: **Tekrar** mevcut ayarı gösterir. **Bir kez** tekrarı durdurur. Her müttefik en fazla 3 tekrarlı mal alabilir.
 
 ![Müttefik portrelerinin altında tekrarlı mallar](preview-allies.png)
 

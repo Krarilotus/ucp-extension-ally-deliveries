@@ -6,7 +6,7 @@ Dans le menu Alliés, ouvrez **Envoyer des marchandises**, choisissez une marcha
 
 ![Envoyer des marchandises avec le choix Répéter](preview-send.png)
 
-Les marchandises envoyées de façon répétée apparaissent en petites icônes sous le portrait de chaque allié. Pour modifier une répétition, sélectionnez de nouveau cette marchandise : **Répéter** affiche son réglage actuel. **Aucun** l'arrête. Chaque allié peut recevoir au plus 3 marchandises répétées.
+Les marchandises envoyées de façon répétée apparaissent en petites icônes sous le portrait de chaque allié. Pour modifier une répétition, sélectionnez de nouveau cette marchandise : **Répéter** affiche son réglage actuel. **Une fois** l'arrête. Chaque allié peut recevoir au plus 3 marchandises répétées.
 
 ![Marchandises répétées sous les portraits des alliés](preview-allies.png)
 

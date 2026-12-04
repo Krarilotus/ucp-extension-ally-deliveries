@@ -3,13 +3,12 @@ group: 定期输送
 group_descr: 通过“发送物资”菜单每月、每季或每年向盟友发送物资。
 enabled: 定期输送
 tax: 每次重复的输送税 (%)
-ingame.repeat: 重复
-ingame.none: 无
+ingame.none: 一次
 ingame.monthly: 每月
 ingame.quarterly: 每季
 ingame.yearly: 每年
-ingame.tax: "每次重复收%d%%税"
-ingame.full: "每个盟友最多%d种"
+ingame.tax: "损耗：%d%%"
+ingame.used: "已用 %d/%d"
 ingame.failed_stock: "定期输送失败: %s不足"
 ingame.failed_room: "定期输送失败: 无空间存放%s"
 ingame.failed_ally: "定期输送%s失败: 已非盟友"

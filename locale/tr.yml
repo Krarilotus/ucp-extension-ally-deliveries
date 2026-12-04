@@ -3,13 +3,12 @@ group: Tekrarlı teslimatlar
 group_descr: Mal Gönder menüsünden bir müttefike her ay, 3 ayda bir veya her yıl mal gönderin.
 enabled: Tekrarlı teslimatlar
 tax: Her tekrarda teslimat vergisi (%)
-ingame.repeat: Tekrar
-ingame.none: Yok
+ingame.none: Bir kez
 ingame.monthly: Aylık
 ingame.quarterly: 3 Aylık
 ingame.yearly: Yıllık
-ingame.tax: "Her tekrarda %d%% vergi"
-ingame.full: "En çok %d tekrar/müttefik"
+ingame.tax: "Kesinti: %d%%"
+ingame.used: "%d/%d dolu"
 ingame.failed_stock: "Tekrarlı teslimat başarısız (%s): yeterli stok yok"
 ingame.failed_room: "Tekrarlı teslimat başarısız (%s): yer yok"
 ingame.failed_ally: "Tekrarlı teslimat başarısız (%s): artık müttefik değil"

@@ -2,11 +2,11 @@
 
 Sende einem Verbündeten immer wieder Güter, ohne jedes Mal neu zu klicken.
 
-Öffne im Menü Verbündete **Güter senden**, wähle ein Gut und eine Menge, stelle unter **Turnus** **Monatlich**, **Quartalsweise** oder **Jährlich** ein und bestätige mit dem Daumen hoch. Die erste Lieferung geht sofort hinaus. Die weiteren folgen jeden Monat, jedes Quartal oder jedes Jahr.
+Öffne im Menü Verbündete **Güter senden**, wähle ein Gut und eine Menge, stelle in der Auswahl neben dem Kreispfeil **Monatlich**, **Quartalsweise** oder **Jährlich** ein und bestätige mit dem Daumen hoch. Die erste Lieferung geht sofort hinaus. Die weiteren folgen jeden Monat, jedes Quartal oder jedes Jahr.
 
 ![Güter senden mit der Auswahl Wiederholung](preview-send.png)
 
-Die regelmäßig gesendeten Güter erscheinen als kleine Symbole unter dem Porträt jedes Verbündeten. Um eine Wiederholung zu ändern, wähle das Gut erneut aus: **Turnus** zeigt die aktuelle Einstellung. **Keine** beendet sie. Jeder Verbündete kann höchstens 3 wiederholte Güter erhalten.
+Die regelmäßig gesendeten Güter erscheinen als kleine Symbole unter dem Porträt jedes Verbündeten. Um eine Wiederholung zu ändern, wähle das Gut erneut aus: Die Auswahl zeigt die aktuelle Einstellung. **Einmal** beendet sie. Jeder Verbündete kann höchstens 3 wiederholte Güter erhalten; die Zeile unter der Auswahl zeigt, wie viele belegt sind.
 
 ![Wiederholte Güter unter den Verbündeten-Porträts](preview-allies.png)
 

@@ -6,7 +6,7 @@ A Szövetségesek menüben nyisd meg az **Áru küldése** panelt, válassz egy 
 
 ![Áru küldése az Ismétlés választóval](preview-send.png)
 
-Az ismétlődően küldött áruk kis ikonokként jelennek meg az egyes szövetségesek portréja alatt. Egy ismétlés módosításához válaszd ki újra azt az árut: az **Ismétlés** a jelenlegi beállítást mutatja. A **Nincs** leállítja. Minden szövetséges legfeljebb 3 ismétlődő árut kaphat.
+Az ismétlődően küldött áruk kis ikonokként jelennek meg az egyes szövetségesek portréja alatt. Egy ismétlés módosításához válaszd ki újra azt az árut: az **Ismétlés** a jelenlegi beállítást mutatja. A **Egyszer** leállítja. Minden szövetséges legfeljebb 3 ismétlődő árut kaphat.
 
 ![Ismétlődő áruk a szövetségesek portréi alatt](preview-allies.png)
 

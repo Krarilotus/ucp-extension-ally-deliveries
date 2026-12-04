@@ -18,11 +18,24 @@ local VK_LBUTTON = 0x01
 local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
 
--- In the "Choose Goods" line: the field right of the native amount and good name (drawn at y 36)
--- and left of the thumbs, the line below them across the line. The open list hangs below the field,
--- over the menu border.
-local DX, DY, DW, ROW, ARROW, LIST_GAP = 274, 38, 140, 16, 16, 1
-local LINE_X, LINE_Y = 28, 64
+-- In the "Choose Goods" line (96 high): the repeat symbol and the field left of the thumbs, the tax
+-- and the used repeats in two lines below them. The open list hangs below the field, over the menu border.
+local DX, DY, DW, ROW, ARROW, LIST_GAP = 304, 25, 110, 16, 16, 1
+local SYMBOL_X, LINE_GAP, LINE = -16, 3, 13
+-- The repeat symbol, a circular arrow, one row per string.
+local SYMBOL = {
+  "....####....",
+  "..##....##.#",
+  ".#........##",
+  "#........###",
+  "#...........",
+  "#...........",
+  "#...........",
+  "#..........#",
+  ".#........#.",
+  "..##....##..",
+  "....####....",
+}
 local MAX_GOODS = 3                -- repeated goods per ally
 local ICON_STEP = 25
 
@@ -47,6 +60,14 @@ function menus.install(b, taxRate, ui)
   local function label(s, x, y) R.renderTextToScreenConst(R.textManager, s, x, y, 0, COLOR, FONT, false, 0) end
   local function frame(l, t, r, bottom) R.drawBorderBox(R.pencilRenderCore, l, t, r, bottom, R.Colors.pGreyishYellow[0]) end
   local function shade(l, t, r, bottom) R.drawBlendedBlackBox(R.pencilRenderCore, l, t, r, bottom, BLEND) end
+  local symbolRuns = {}
+  for row, line in ipairs(SYMBOL) do
+    for from, to in line:gmatch("()#+()") do symbolRuns[#symbolRuns + 1] = { from - 1, row - 1, to - from } end
+  end
+  local function symbol(x, y)
+    local color = R.Colors.pGreyishYellow[0]
+    for _, r in ipairs(symbolRuns) do R.drawColorBox(R.pencilRenderCore, x + r[1], y + r[2], x + r[1] + r[3], y + r[2] + 1, color) end
+  end
   -- Menus draw shifted by the draw offset; the mouse is tested without it, as the game does.
   local function inside(x, y, w, h)
     x, y = x - readInteger(b.pDrawOffsetX), y - readInteger(b.pDrawOffsetY)
@@ -83,7 +104,8 @@ function menus.install(b, taxRate, ui)
     end
     wasDown = down
 
-    -- The field: the current choice, and the arrow cell that opens the list.
+    -- The symbol and the field: the current choice, and the arrow cell that opens the list.
+    symbol(hx + SYMBOL_X, hy + 3)
     shade(hx, hy, hx + DW, hy + ROW)
     frame(hx, hy, hx + DW, hy + ROW)
     label(text(LABELS[choice]), hx + 5, hy + 2)
@@ -93,15 +115,13 @@ function menus.install(b, taxRate, ui)
       label(open and "^" or "v", hx + DW - ARROW + 5, hy + 2)
     end
 
-    -- The line below: the cap, or the tax, or what the field is for.
-    local lx, ly = x + LINE_X, y + LINE_Y
-    if full then
-      label(string.format(text("full"), MAX_GOODS), lx, ly)
-    elseif taxRate > 0 then
+    -- The lines below: the tax and the used repeats of this ally.
+    local lx, ly = hx + SYMBOL_X, hy + ROW + LINE_GAP
+    if taxRate > 0 then
       label(string.format(text("tax"), taxRate), lx, ly)
-    else
-      label(text("repeat"), lx, ly)
+      ly = ly + LINE
     end
+    label(string.format(text("used"), #schedule.goods(player, ally), MAX_GOODS), lx, ly)
 
     if open then
       -- The list, over the line below and the menu border: one frame; the current choice on a darker
