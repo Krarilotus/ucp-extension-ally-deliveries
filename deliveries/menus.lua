@@ -13,6 +13,7 @@ local SMALL_GOOD_ICON = 0x244      -- small icon of good 2, as drawn beside the 
 local FONT, COLOR = 0x12, 0xCCFAFF
 local BLEND = 0x14
 local ITEM_WIDTH = 12              -- MenuItem: type, x, y, width
+local VK_LBUTTON = 0x01
 
 local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
@@ -26,7 +27,10 @@ local menus = {}
 function menus.install(b, taxRate, ui)
   local R, input = ui.game.Rendering, ui.game.Input
   local readInteger = core.readInteger
-  local choice, open, shownFor, atX, atY = 0, false, nil, nil, nil
+  local choice, open, shownFor, atX, atY, wasDown = 0, false, nil, nil, nil, false
+  -- The left mouse button: the game reports no click outside its menu items, which closes the open list.
+  pcall(ui.ffi.cdef, "short __stdcall GetAsyncKeyState(int vKey);")
+  local user32 = ui.ffi.load("user32")
   -- The game delivers a click on the "Choose Goods" line only inside its item, which is 1 wide: widened over the drop-down.
   for _, item in ipairs(b.chooseGoods) do core.writeInteger(item + ITEM_WIDTH, DX + DW) end
 
@@ -64,6 +68,9 @@ function menus.install(b, taxRate, ui)
 
     local hx, hy = x + DX, y + DY
     atX, atY = hx, hy
+    local down = user32.GetAsyncKeyState(VK_LBUTTON) < 0
+    if open and down and not wasDown and not inside(hx, hy, DW, ROW * (#CHOICES + 1)) then open = false end
+    wasDown = down
     box(hx, hy, hx + DW, hy + ROW)
     label(text("repeat") .. ": " .. text(LABELS[choice]) .. " v", hx + 4, hy + 2)
     if open then
