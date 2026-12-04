@@ -27,7 +27,6 @@ function menus.install(b, taxRate, ui)
   local R, input = ui.game.Rendering, ui.game.Input
   local readInteger = core.readInteger
   local choice, open, shownFor, atX, atY = 0, false, nil, nil, nil
-  local debugRenders = 0 -- [ally-debug]
   -- The game delivers a click on the "Choose Goods" line only inside its item, which is 1 wide: widened over the drop-down.
   for _, item in ipairs(b.chooseGoods) do core.writeInteger(item + ITEM_WIDTH, DX + DW) end
 
@@ -54,8 +53,6 @@ function menus.install(b, taxRate, ui)
 
   local function dropDown(x, y)
     local good = readInteger(b.pSelectedGood)
-    debugRenders = debugRenders + 1 -- [ally-debug]
-    if debugRenders % 200 == 1 then log(INFO, string.format("[ally-debug] render %d at %.2f s, good %d", debugRenders, os.clock(), good)) end -- [ally-debug]
     if good < 0 then open, shownFor, atX = false, nil, nil return end
     good = good + 1
     local player, ally = localPlayer(), selectedAlly()
@@ -83,7 +80,6 @@ function menus.install(b, taxRate, ui)
 
   -- A click on the "Choose Goods" line reaches the native action handler with SEND_PANEL.
   local function panelClicked()
-    log(INFO, string.format("[ally-debug] panel click open %s box %s,%s inside %s", tostring(open), tostring(atX), tostring(atY), tostring(atX and inside(atX, atY, DW, ROW)))) -- [ally-debug]
     if atX == nil then return end
     if not open then
       open = inside(atX, atY, DW, ROW)
