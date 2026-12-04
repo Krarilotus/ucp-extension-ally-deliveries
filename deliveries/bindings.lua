@@ -27,6 +27,36 @@ local PATTERNS = {
   sendRender = "56 8B 74 24 08 83 FE 14 0F 8F",
 }
 
+-- The "Choose Goods" line of the Send Goods and Request Goods menus: a MenuItem in .data
+-- (type, x 24, y 288, width 1, height 96, the menu's handler, id 0x28), twice.
+local CHOOSE_GOODS = "03 00 00 02 18 00 00 00 20 01 00 00 01 00 00 00 60 00 00 00 00 00 00 00 28 00 00 00"
+local IMAGE = 0x400000
+
+local function dataSection()
+  local pe = IMAGE + core.readInteger(IMAGE + 0x3C)
+  local count = (core.readInteger(pe + 4) >> 16) & 0xFFFF
+  local first = pe + 24 + (core.readInteger(pe + 20) & 0xFFFF)
+  for i = 0, count - 1 do
+    local section = first + 40 * i
+    if core.readInteger(section) == 0x7461642E then -- ".dat"
+      local start = IMAGE + core.readInteger(section + 12)
+      return start, start + core.readInteger(section + 16)
+    end
+  end
+end
+
+local function chooseGoodsItems()
+  local start, stop = dataSection()
+  if start == nil then return nil end
+  local items = {}
+  while #items < 3 do
+    local ok, at = pcall(core.AOBScan, CHOOSE_GOODS, start, stop)
+    if not ok or at == nil then break end
+    items[#items + 1], start = at, at + 4
+  end
+  if #items == 2 then return items end
+end
+
 local function rel(callAddress)
   return (callAddress + 5 + core.readInteger(callAddress + 1)) & 0xFFFFFFFF
 end
@@ -38,6 +68,9 @@ local function resolve()
     if not ok or address == nil then return nil, name end
     a[name] = address
   end
+
+  local chooseGoods = chooseGoodsItems()
+  if chooseGoods == nil then return nil, "chooseGoods" end
 
   local s, c, q, r = a.sendCheck, a.capacity, a.queue, a.remove
   return {
@@ -69,6 +102,7 @@ local function resolve()
     recalculateAllies = rel(a.alliesModal),
     pAlliesCount = core.readInteger(a.alliesCount + 2),
     sendRender = a.sendRender,
+    chooseGoods = chooseGoods,
   }
 end
 
