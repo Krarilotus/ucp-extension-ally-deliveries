@@ -3,7 +3,7 @@ group: Wiederholte Lieferungen
 group_descr: Sende einem Verbündeten jeden Monat, jedes Quartal oder jedes Jahr Güter über das Menü Güter senden.
 enabled: Wiederholte Lieferungen
 tax: Liefersteuer (%) je Wiederholung
-ingame.repeat: Wiederholung
+ingame.repeat: Turnus
 ingame.none: Keine
 ingame.monthly: Monatlich
 ingame.quarterly: Quartalsweise

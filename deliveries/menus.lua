@@ -17,7 +17,7 @@ local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
 
 -- Drop-down position inside the "Choose Goods" line, beside the native good and amount.
-local DX, DY, DW, ROW = 210, 14, 150, 15
+local DX, DY, DW, ROW = 210, 14, 200, 15
 local ICON_STEP, ICONS_SHOWN = 25, 4
 
 local menus = {}
@@ -44,6 +44,15 @@ function menus.install(b, taxRate, ui)
     return edge
   end
 
+  -- A click handled here is taken from the native items drawn after this line.
+  local function take(click, x, y, w, h)
+    if click and inside(x, y, w, h) then
+      core.writeInteger(b.pLeftClick, 0)
+      return true
+    end
+    return false
+  end
+
   local function setChoice(player, ally, good, period)
     choice = period
     local e = schedule.get(player, ally, good)
@@ -51,7 +60,7 @@ function menus.install(b, taxRate, ui)
     if period == 0 then schedule.remove(player, ally, good) else e.period = period end
   end
 
-  local function dropDown(x, y)
+  local function dropDown(x, y, click)
     local good = readInteger(b.pSelectedGood)
     if good < 0 then open, shownFor = false, nil return end
     good = good + 1
@@ -64,30 +73,29 @@ function menus.install(b, taxRate, ui)
 
     local hx, hy = x + DX, y + DY
     box(hx, hy, hx + DW, hy + ROW)
-    label(text("repeat") .. ": " .. text(LABELS[choice]) .. "  v", hx + 4, hy + 2)
-    local click = clicked()
+    label(text("repeat") .. ": " .. text(LABELS[choice]) .. " v", hx + 4, hy + 2)
     if open then
       for i, period in ipairs(CHOICES) do
         local oy = hy + ROW * i
         box(hx, oy, hx + DW, oy + ROW)
         if inside(hx, oy, DW, ROW) then R.drawBorderBox(R.pencilRenderCore, hx + 1, oy + 1, hx + DW - 1, oy + ROW - 1, R.Colors.pGreyishYellow[0]) end
         label(text(LABELS[period]), hx + 4, oy + 2)
-        if click and inside(hx, oy, DW, ROW) then setChoice(player, ally, good, period) end
+        if take(click, hx, oy, DW, ROW) then setChoice(player, ally, good, period) end
       end
       if click then open = false end
     else
       if taxRate > 0 then label(string.format(text("tax"), taxRate), hx + 4, hy + ROW + 3) end
-      if click and inside(hx, hy, DW, ROW) then open = true end
+      if take(click, hx, hy, DW, ROW) then open = true end
     end
   end
 
   local sendRender
   sendRender = core.hookCode(function(param)
+    if param ~= SEND_PANEL or readInteger(b.pModal) == REQUEST_MENU then return sendRender(param) end
+    local click = clicked() -- read before the native line handles the click
     local result = sendRender(param)
-    if param == SEND_PANEL and readInteger(b.pModal) ~= REQUEST_MENU then
-      local ok, err = pcall(dropDown, R.ButtonState.x, R.ButtonState.y)
-      if not ok then log(ERROR, "send menu: " .. tostring(err)) end
-    end
+    local ok, err = pcall(dropDown, R.ButtonState.x, R.ButtonState.y, click)
+    if not ok then log(ERROR, "send menu: " .. tostring(err)) end
     return result
   end, b.sendRender, 1, CallingConvention.CDECL, 5)
 
