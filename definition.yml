@@ -11,3 +11,4 @@ dependencies:
   cffi: ^1.0.0
   chat: ^1.0.0
   map-extensions: ^1.0.0
+  textResourceModifier: ">= 0.3.0"
