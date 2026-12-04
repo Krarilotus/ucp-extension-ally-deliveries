@@ -25,6 +25,8 @@ local PATTERNS = {
   alliesCount = "83 3D ? ? ? ? 01 7D 2E 6A 00 6A 00 6A 11",
   -- Send Goods menu item render function, cdecl (param)
   sendRender = "56 8B 74 24 08 83 FE 14 0F 8F",
+  -- native menu hit test: item position minus the draw offset (y, then x)
+  drawOffset = "2B 15 ? ? ? ? 8B C6 2B 05 ? ? ? ? 68 C8 00 00 00",
 }
 
 -- The "Choose Goods" line of the Send Goods and Request Goods menus: a MenuItem in .data
@@ -103,6 +105,8 @@ local function resolve()
     pAlliesCount = core.readInteger(a.alliesCount + 2),
     sendRender = a.sendRender,
     chooseGoods = chooseGoods,
+    pDrawOffsetX = core.readInteger(a.drawOffset + 10),
+    pDrawOffsetY = core.readInteger(a.drawOffset + 2),
   }
 end
 

@@ -39,7 +39,11 @@ function menus.install(b, taxRate, ui)
     R.drawBlendedBlackBox(R.pencilRenderCore, l, t, r, bottom, BLEND)
     R.drawBorderBox(R.pencilRenderCore, l, t, r, bottom, R.Colors.pGreyishYellow[0])
   end
-  local function inside(x, y, w, h) return input.isMouseInsideBox(input.mouseState, x, y, w, h) == 1 end
+  -- Menus draw shifted by the draw offset; the mouse is tested without it, as the game does.
+  local function inside(x, y, w, h)
+    x, y = x - readInteger(b.pDrawOffsetX), y - readInteger(b.pDrawOffsetY)
+    return input.isMouseInsideBox(input.mouseState, x, y, w, h) == 1
+  end
 
   local function setChoice(player, ally, good, period)
     choice = period
