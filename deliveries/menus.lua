@@ -66,7 +66,8 @@ function menus.install(b, taxRate, ui)
   end
   local function symbol(x, y)
     local color = R.Colors.pGreyishYellow[0]
-    for _, r in ipairs(symbolRuns) do R.drawColorBox(R.pencilRenderCore, x + r[1], y + r[2], x + r[1] + r[3], y + r[2] + 1, color) end
+    -- drawColorBox fills right and bottom inclusive
+    for _, r in ipairs(symbolRuns) do R.drawColorBox(R.pencilRenderCore, x + r[1], y + r[2], x + r[1] + r[3] - 1, y + r[2], color) end
   end
   -- Menus draw shifted by the draw offset; the mouse is tested without it, as the game does.
   local function inside(x, y, w, h)
@@ -115,16 +116,16 @@ function menus.install(b, taxRate, ui)
       label(open and "^" or "v", hx + DW - ARROW + 5, hy + 2)
     end
 
-    -- The lines below: the tax and the used repeats of this ally.
+    -- The lines below, while the list is closed: the tax and the used repeats of this ally.
     local lx, ly = hx + SYMBOL_X, hy + ROW + LINE_GAP
-    if taxRate > 0 then
+    if not open and taxRate > 0 then
       label(string.format(text("tax"), taxRate), lx, ly)
       ly = ly + LINE
     end
-    label(string.format(text("used"), #schedule.goods(player, ally), MAX_GOODS), lx, ly)
+    if not open then label(string.format(text("used"), #schedule.goods(player, ally), MAX_GOODS), lx, ly) end
 
     if open then
-      -- The list, over the line below and the menu border: one frame; the current choice on a darker
+      -- The list, over the menu border: one frame; the current choice on a darker
       -- band, the row under the mouse outlined.
       local top = hy + LIST
       shade(hx, top, hx + DW, top + ROW * #CHOICES)
