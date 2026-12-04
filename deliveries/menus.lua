@@ -12,16 +12,17 @@ local GOODS_GM = 0x2e
 local SMALL_GOOD_ICON = 0x244      -- small icon of good 2, as drawn beside the ally portraits
 local FONT, COLOR = 0x12, 0xCCFAFF
 local BLEND = 0x14
-local ITEM_WIDTH, ITEM_HEIGHT = 12, 16 -- MenuItem: type, x, y, width, height
+local ITEM_WIDTH = 12              -- MenuItem: type, x, y, width
 local VK_LBUTTON = 0x01
 
 local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
 
--- Drop-down inside the "Choose Goods" line (96 high), beside the native good and amount and left
--- of the thumbs; the field and the line below it centred vertically. The open list hangs below the field.
-local DX, DW, ROW, ARROW, LIST_GAP, LINE_GAP, LINE = 210, 206, 20, 20, 2, 5, 14
-local PANEL_HEIGHT = 96
+-- In the "Choose Goods" line: the field right of the native amount and good name (drawn at y 36)
+-- and left of the thumbs, the line below them across the line. The open list hangs below the field,
+-- over the menu border.
+local DX, DY, DW, ROW, ARROW, LIST_GAP = 274, 38, 140, 16, 16, 1
+local LINE_X, LINE_Y = 28, 64
 local MAX_GOODS = 3                -- repeated goods per ally
 local ICON_STEP = 25
 
@@ -31,17 +32,14 @@ function menus.install(b, taxRate, ui)
   local R, input = ui.game.Rendering, ui.game.Input
   local readInteger = core.readInteger
   local choice, open, shownFor, atX, atY, wasDown, full = 0, false, nil, nil, nil, false, false
-  -- The left mouse button: the game reports no click outside its menu items, which closes the open list.
+  -- The left mouse button: the game reports no click below its "Choose Goods" item, where the open
+  -- list hangs, nor outside its menu items.
   pcall(ui.ffi.cdef, "short __stdcall GetAsyncKeyState(int vKey);")
   local user32 = ui.ffi.load("user32")
-  local DY = (PANEL_HEIGHT - ROW - LINE_GAP - LINE) // 2
   local LIST = ROW + LIST_GAP      -- list top below the field
   -- The game delivers a click on the "Choose Goods" line only inside its item, which is 1 wide:
-  -- widened over the drop-down and heightened over its open list.
-  for _, item in ipairs(b.chooseGoods) do
-    core.writeInteger(item + ITEM_WIDTH, DX + DW)
-    core.writeInteger(item + ITEM_HEIGHT, DY + LIST + ROW * #CHOICES)
-  end
+  -- widened over the field.
+  for _, item in ipairs(b.chooseGoods) do core.writeInteger(item + ITEM_WIDTH, DX + DW) end
 
   local function localPlayer() return readInteger(b.pLocalPlayer) end
   local function selectedAlly() return readInteger(b.pAllyIds + 4 * readInteger(b.pAllySlot)) end
@@ -74,52 +72,58 @@ function menus.install(b, taxRate, ui)
 
     local hx, hy = x + DX, y + DY
     atX, atY = hx, hy
+    -- A press on a list row picks it; a press anywhere else but the field closes the list. A press
+    -- on the field reaches panelClicked.
     local down = user32.GetAsyncKeyState(VK_LBUTTON) < 0
-    if open and down and not wasDown and not inside(hx, hy, DW, LIST + ROW * #CHOICES) then open = false end
+    if open and down and not wasDown and not inside(hx, hy, DW, ROW) then
+      open = false
+      for i, period in ipairs(CHOICES) do
+        if inside(hx, hy + LIST + ROW * (i - 1), DW, ROW) then setChoice(player, ally, good, period) end
+      end
+    end
     wasDown = down
 
     -- The field: the current choice, and the arrow cell that opens the list.
     shade(hx, hy, hx + DW, hy + ROW)
     frame(hx, hy, hx + DW, hy + ROW)
-    label(text("repeat") .. ": " .. text(LABELS[choice]), hx + 6, hy + 4)
+    label(text(LABELS[choice]), hx + 5, hy + 2)
     if not full then
       shade(hx + DW - ARROW, hy, hx + DW, hy + ROW)
       frame(hx + DW - ARROW, hy, hx + DW, hy + ROW)
-      label(open and "^" or "v", hx + DW - ARROW + 7, hy + 4)
+      label(open and "^" or "v", hx + DW - ARROW + 5, hy + 2)
     end
 
-    local below = hy + ROW + LINE_GAP
+    -- The line below: the cap, or the tax, or what the field is for.
+    local lx, ly = x + LINE_X, y + LINE_Y
     if full then
-      label(string.format(text("full"), MAX_GOODS), hx + 6, below)
-    elseif open then
-      -- The list: one frame; the current choice on a darker band, the row under the mouse outlined.
+      label(string.format(text("full"), MAX_GOODS), lx, ly)
+    elseif taxRate > 0 then
+      label(string.format(text("tax"), taxRate), lx, ly)
+    else
+      label(text("repeat"), lx, ly)
+    end
+
+    if open then
+      -- The list, over the line below and the menu border: one frame; the current choice on a darker
+      -- band, the row under the mouse outlined.
       local top = hy + LIST
+      shade(hx, top, hx + DW, top + ROW * #CHOICES)
       shade(hx, top, hx + DW, top + ROW * #CHOICES)
       shade(hx, top, hx + DW, top + ROW * #CHOICES)
       for i, period in ipairs(CHOICES) do
         local oy = top + ROW * (i - 1)
         if period == choice then shade(hx + 1, oy, hx + DW - 1, oy + ROW) end
         if inside(hx, oy, DW, ROW) then frame(hx + 2, oy + 1, hx + DW - 2, oy + ROW - 1) end
-        label(text(LABELS[period]), hx + 10, oy + 4)
+        label(text(LABELS[period]), hx + 8, oy + 2)
       end
       frame(hx, top, hx + DW, top + ROW * #CHOICES)
-    elseif taxRate > 0 then
-      label(string.format(text("tax"), taxRate), hx + 6, below)
     end
   end
 
-  -- A click on the "Choose Goods" line reaches the native action handler with SEND_PANEL.
+  -- A click on the field reaches the native action handler with SEND_PANEL and opens or closes the list.
   local function panelClicked()
-    if atX == nil then return end
-    if not open then
-      open = not full and inside(atX, atY, DW, ROW)
-      return
-    end
-    open = false
-    local good = readInteger(b.pSelectedGood) + 1
-    for i, period in ipairs(CHOICES) do
-      if inside(atX, atY + LIST + ROW * (i - 1), DW, ROW) then setChoice(localPlayer(), selectedAlly(), good, period) end
-    end
+    if atX == nil or full or not inside(atX, atY, DW, ROW) then return end
+    open = not open
   end
 
   local sendRender
