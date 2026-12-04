@@ -17,7 +17,7 @@ local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
 
 -- Drop-down position inside the "Choose Goods" line, beside the native good and amount.
-local DX, DY, DW, ROW = 210, 14, 200, 15
+local DX, DY, DW, ROW = 210, 10, 200, 14
 local ICON_STEP, ICONS_SHOWN = 25, 4
 
 local menus = {}
@@ -25,7 +25,7 @@ local menus = {}
 function menus.install(b, taxRate, ui)
   local R, input = ui.game.Rendering, ui.game.Input
   local readInteger = core.readInteger
-  local choice, open, shownFor, clickWasDown = 0, false, nil, false
+  local choice, open, shownFor, atX, atY = 0, false, nil, nil, nil
 
   local function localPlayer() return readInteger(b.pLocalPlayer) end
   local function selectedAlly() return readInteger(b.pAllyIds + 4 * readInteger(b.pAllySlot)) end
@@ -37,22 +37,6 @@ function menus.install(b, taxRate, ui)
   end
   local function inside(x, y, w, h) return input.isMouseInsideBox(input.mouseState, x, y, w, h) == 1 end
 
-  local function clicked()
-    local down = readInteger(b.pLeftClick) == 1
-    local edge = down and not clickWasDown
-    clickWasDown = down
-    return edge
-  end
-
-  -- A click handled here is taken from the native items drawn after this line.
-  local function take(click, x, y, w, h)
-    if click and inside(x, y, w, h) then
-      core.writeInteger(b.pLeftClick, 0)
-      return true
-    end
-    return false
-  end
-
   local function setChoice(player, ally, good, period)
     choice = period
     local e = schedule.get(player, ally, good)
@@ -60,9 +44,9 @@ function menus.install(b, taxRate, ui)
     if period == 0 then schedule.remove(player, ally, good) else e.period = period end
   end
 
-  local function dropDown(x, y, click)
+  local function dropDown(x, y)
     local good = readInteger(b.pSelectedGood)
-    if good < 0 then open, shownFor = false, nil return end
+    if good < 0 then open, shownFor, atX = false, nil, nil return end
     good = good + 1
     local player, ally = localPlayer(), selectedAlly()
     local key = ally * 100 + good
@@ -72,6 +56,7 @@ function menus.install(b, taxRate, ui)
     end
 
     local hx, hy = x + DX, y + DY
+    atX, atY = hx, hy
     box(hx, hy, hx + DW, hy + ROW)
     label(text("repeat") .. ": " .. text(LABELS[choice]) .. " v", hx + 4, hy + 2)
     if open then
@@ -80,21 +65,31 @@ function menus.install(b, taxRate, ui)
         box(hx, oy, hx + DW, oy + ROW)
         if inside(hx, oy, DW, ROW) then R.drawBorderBox(R.pencilRenderCore, hx + 1, oy + 1, hx + DW - 1, oy + ROW - 1, R.Colors.pGreyishYellow[0]) end
         label(text(LABELS[period]), hx + 4, oy + 2)
-        if take(click, hx, oy, DW, ROW) then setChoice(player, ally, good, period) end
       end
-      if click then open = false end
-    else
-      if taxRate > 0 then label(string.format(text("tax"), taxRate), hx + 4, hy + ROW + 3) end
-      if take(click, hx, hy, DW, ROW) then open = true end
+    elseif taxRate > 0 then
+      label(string.format(text("tax"), taxRate), hx + 4, hy + ROW + 3)
+    end
+  end
+
+  -- A click on the "Choose Goods" line reaches the native action handler with SEND_PANEL.
+  local function panelClicked()
+    if atX == nil then return end
+    if not open then
+      open = inside(atX, atY, DW, ROW)
+      return
+    end
+    open = false
+    local good = readInteger(b.pSelectedGood) + 1
+    for i, period in ipairs(CHOICES) do
+      if inside(atX, atY + ROW * i, DW, ROW) then setChoice(localPlayer(), selectedAlly(), good, period) end
     end
   end
 
   local sendRender
   sendRender = core.hookCode(function(param)
     if param ~= SEND_PANEL or readInteger(b.pModal) == REQUEST_MENU then return sendRender(param) end
-    local click = clicked() -- read before the native line handles the click
     local result = sendRender(param)
-    local ok, err = pcall(dropDown, R.ButtonState.x, R.ButtonState.y, click)
+    local ok, err = pcall(dropDown, R.ButtonState.x, R.ButtonState.y)
     if not ok then log(ERROR, "send menu: " .. tostring(err)) end
     return result
   end, b.sendRender, 1, CallingConvention.CDECL, 5)
@@ -125,7 +120,10 @@ function menus.install(b, taxRate, ui)
   -- Thumbs-up in Send Goods: the native send runs unchanged; the chosen repeat is stored with it.
   local action
   action = core.hookCode(function(param)
-    if param == THUMBS_UP and readInteger(b.pModal) ~= REQUEST_MENU then
+    if param == SEND_PANEL and readInteger(b.pModal) ~= REQUEST_MENU then
+      local ok, err = pcall(panelClicked)
+      if not ok then log(ERROR, "send menu: " .. tostring(err)) end
+    elseif param == THUMBS_UP and readInteger(b.pModal) ~= REQUEST_MENU then
       local good, amount = readInteger(b.pSelectedGood), readInteger(b.pAmount)
       if good > -1 and amount > 0 then
         local player, ally = localPlayer(), selectedAlly()

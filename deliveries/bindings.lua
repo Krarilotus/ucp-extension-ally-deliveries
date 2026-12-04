@@ -25,8 +25,6 @@ local PATTERNS = {
   alliesCount = "83 3D ? ? ? ? 01 7D 2E 6A 00 6A 00 6A 11",
   -- Send Goods menu item render function, cdecl (param)
   sendRender = "56 8B 74 24 08 83 FE 14 0F 8F",
-  -- left click of this frame
-  click = "83 3D ? ? ? ? 00 0F ? ? ? ? ? 8B ? ? ? ? ? 8B ? ? ? ? ? 8D 44 0A FF",
 }
 
 local function rel(callAddress)
@@ -71,7 +69,6 @@ local function resolve()
     recalculateAllies = rel(a.alliesModal),
     pAlliesCount = core.readInteger(a.alliesCount + 2),
     sendRender = a.sendRender,
-    pLeftClick = core.readInteger(a.click + 2),
   }
 end
 
