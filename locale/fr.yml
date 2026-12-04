@@ -1,0 +1,14 @@
+category: Livraisons aux alliés
+group: Envois répétés
+group_descr: Envoyez des marchandises à un allié chaque mois, trimestre ou année depuis le menu Envoyer des marchandises.
+enabled: Envois répétés
+tax: Taxe de livraison (%) à chaque répétition
+ingame.repeat: Répéter
+ingame.none: Aucun
+ingame.monthly: Mensuel
+ingame.quarterly: Trimestriel
+ingame.yearly: Annuel
+ingame.tax: "%d%% de taxe par répétition"
+ingame.failed_stock: "Envoi répété échoué (%s) : stock insuffisant"
+ingame.failed_room: "Envoi répété échoué (%s) : plus de place"
+ingame.failed_ally: "Envoi répété échoué (%s) : plus allié"

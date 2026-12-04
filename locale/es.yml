@@ -1,0 +1,14 @@
+category: Envíos a aliados
+group: Envíos repetidos
+group_descr: Envía mercancías a un aliado cada mes, trimestre o año desde el menú Enviar mercancías.
+enabled: Envíos repetidos
+tax: Impuesto de envío (%) en cada repetición
+ingame.repeat: Repetir
+ingame.none: Ninguno
+ingame.monthly: Mensual
+ingame.quarterly: Trimestral
+ingame.yearly: Anual
+ingame.tax: "%d%% de impuesto al repetir"
+ingame.failed_stock: "Envío repetido fallido (%s): no hay suficiente"
+ingame.failed_room: "Envío repetido fallido: sin espacio para %s"
+ingame.failed_ally: "Envío repetido de %s fallido: ya no es aliado"

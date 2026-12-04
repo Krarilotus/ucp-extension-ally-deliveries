@@ -1,0 +1,14 @@
+category: Lieferungen an Verbündete
+group: Wiederholte Lieferungen
+group_descr: Sende einem Verbündeten jeden Monat, jedes Quartal oder jedes Jahr Güter über das Menü Güter senden.
+enabled: Wiederholte Lieferungen
+tax: Liefersteuer (%) je Wiederholung
+ingame.repeat: Wiederholung
+ingame.none: Keine
+ingame.monthly: Monatlich
+ingame.quarterly: Quartalsweise
+ingame.yearly: Jährlich
+ingame.tax: "%d%% Steuer je Wiederholung"
+ingame.failed_stock: "Wiederholte Lieferung fehlgeschlagen: nicht genug %s"
+ingame.failed_room: "Wiederholte Lieferung fehlgeschlagen: kein Platz für %s"
+ingame.failed_ally: "Wiederholte Lieferung (%s) fehlgeschlagen: kein Verbündeter mehr"

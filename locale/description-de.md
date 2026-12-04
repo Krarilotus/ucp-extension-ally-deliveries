@@ -1,0 +1,17 @@
+# Ally Deliveries
+
+Sende einem Verbündeten immer wieder Güter, ohne jedes Mal neu zu klicken.
+
+Öffne im Menü Verbündete **Güter senden**, wähle ein Gut und eine Menge, stelle unter **Wiederholung** **Monatlich**, **Quartalsweise** oder **Jährlich** ein und bestätige mit dem Daumen hoch. Die erste Lieferung geht sofort hinaus. Die weiteren folgen jeden Monat, jedes Quartal oder jedes Jahr.
+
+![Güter senden mit der Auswahl Wiederholung](preview-send.png)
+
+Die regelmäßig gesendeten Güter erscheinen als kleine Symbole unter dem Porträt jedes Verbündeten. Um eine Wiederholung zu ändern, wähle das Gut erneut aus: **Wiederholung** zeigt die aktuelle Einstellung. **Keine** beendet sie.
+
+![Wiederholte Güter unter den Verbündeten-Porträts](preview-allies.png)
+
+Kann eine Lieferung nicht gesendet werden, etwa weil die Güter fehlen, erscheint eine kurze Meldung in der Nachrichtenzeile.
+
+**Liefersteuer:** Bei jeder Wiederholung geht dieser Anteil der Güter unterwegs verloren, auf ganze Güter aufgerundet. Die erste Lieferung ist kostenlos.
+
+Wiederholte Lieferungen bleiben in Spielständen erhalten und funktionieren im Mehrspielermodus.

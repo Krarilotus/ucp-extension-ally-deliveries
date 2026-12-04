@@ -1,0 +1,14 @@
+category: ارسال به متحدان
+group: ارسال‌های تکراری
+group_descr: از منوی ارسال کالا هر ماه، هر فصل یا هر سال برای یک متحد کالا بفرستید.
+enabled: ارسال‌های تکراری
+tax: مالیات ارسال (%) در هر تکرار
+ingame.repeat: تکرار
+ingame.none: هیچ
+ingame.monthly: ماهانه
+ingame.quarterly: فصلی
+ingame.yearly: سالانه
+ingame.tax: "%d%% مالیات در هر تکرار"
+ingame.failed_stock: "ارسال تکراری ناموفق (%s): موجودی کافی نیست"
+ingame.failed_room: "ارسال تکراری ناموفق (%s): جا کافی نیست"
+ingame.failed_ally: "ارسال تکراری ناموفق (%s): دیگر متحد نیست"
