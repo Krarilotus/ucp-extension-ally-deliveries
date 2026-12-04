@@ -12,6 +12,7 @@ local GOODS_GM = 0x2e
 local SMALL_GOOD_ICON = 0x244      -- small icon of good 2, as drawn beside the ally portraits
 local FONT, COLOR = 0x12, 0xCCFAFF
 local BLEND = 0x14
+local VK_LBUTTON = 0x01
 
 local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
@@ -25,7 +26,10 @@ local menus = {}
 function menus.install(b, taxRate, ui)
   local R, input = ui.game.Rendering, ui.game.Input
   local readInteger = core.readInteger
-  local choice, open, shownFor, atX, atY = 0, false, nil, nil, nil
+  local choice, open, shownFor, wasDown = 0, false, nil, false
+  -- The left mouse button, read directly: the game has no click target where the drop-down is drawn.
+  pcall(ui.ffi.cdef, "short __stdcall GetAsyncKeyState(int vKey);")
+  local user32 = ui.ffi.load("user32")
 
   local function localPlayer() return readInteger(b.pLocalPlayer) end
   local function selectedAlly() return readInteger(b.pAllyIds + 4 * readInteger(b.pAllySlot)) end
@@ -45,8 +49,11 @@ function menus.install(b, taxRate, ui)
   end
 
   local function dropDown(x, y)
+    local down = user32.GetAsyncKeyState(VK_LBUTTON) < 0
+    local click = down and not wasDown
+    wasDown = down
     local good = readInteger(b.pSelectedGood)
-    if good < 0 then open, shownFor, atX = false, nil, nil return end
+    if good < 0 then open, shownFor = false, nil return end
     good = good + 1
     local player, ally = localPlayer(), selectedAlly()
     local key = ally * 100 + good
@@ -56,7 +63,6 @@ function menus.install(b, taxRate, ui)
     end
 
     local hx, hy = x + DX, y + DY
-    atX, atY = hx, hy
     box(hx, hy, hx + DW, hy + ROW)
     label(text("repeat") .. ": " .. text(LABELS[choice]) .. " v", hx + 4, hy + 2)
     if open then
@@ -65,23 +71,12 @@ function menus.install(b, taxRate, ui)
         box(hx, oy, hx + DW, oy + ROW)
         if inside(hx, oy, DW, ROW) then R.drawBorderBox(R.pencilRenderCore, hx + 1, oy + 1, hx + DW - 1, oy + ROW - 1, R.Colors.pGreyishYellow[0]) end
         label(text(LABELS[period]), hx + 4, oy + 2)
+        if click and inside(hx, oy, DW, ROW) then setChoice(player, ally, good, period) end
       end
-    elseif taxRate > 0 then
-      label(string.format(text("tax"), taxRate), hx + 4, hy + ROW + 3)
-    end
-  end
-
-  -- A click on the "Choose Goods" line reaches the native action handler with SEND_PANEL.
-  local function panelClicked()
-    if atX == nil then return end
-    if not open then
-      open = inside(atX, atY, DW, ROW)
-      return
-    end
-    open = false
-    local good = readInteger(b.pSelectedGood) + 1
-    for i, period in ipairs(CHOICES) do
-      if inside(atX, atY + ROW * i, DW, ROW) then setChoice(localPlayer(), selectedAlly(), good, period) end
+      if click then open = false end
+    else
+      if taxRate > 0 then label(string.format(text("tax"), taxRate), hx + 4, hy + ROW + 3) end
+      if click and inside(hx, hy, DW, ROW) then open = true end
     end
   end
 
@@ -120,10 +115,7 @@ function menus.install(b, taxRate, ui)
   -- Thumbs-up in Send Goods: the native send runs unchanged; the chosen repeat is stored with it.
   local action
   action = core.hookCode(function(param)
-    if param == SEND_PANEL and readInteger(b.pModal) ~= REQUEST_MENU then
-      local ok, err = pcall(panelClicked)
-      if not ok then log(ERROR, "send menu: " .. tostring(err)) end
-    elseif param == THUMBS_UP and readInteger(b.pModal) ~= REQUEST_MENU then
+    if param == THUMBS_UP and readInteger(b.pModal) ~= REQUEST_MENU then
       local good, amount = readInteger(b.pSelectedGood), readInteger(b.pAmount)
       if good > -1 and amount > 0 then
         local player, ally = localPlayer(), selectedAlly()
