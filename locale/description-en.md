@@ -6,7 +6,7 @@ In the Allies menu, open **Send Goods**, pick a good and an amount, choose **Mon
 
 ![Send Goods with the Repeat choice](preview-send.png)
 
-The goods you send repeatedly show as small icons under each ally's portrait. To change a repeat, pick that good again: **Repeat** shows its current setting. **None** stops it.
+The goods you send repeatedly show as small icons under each ally's portrait. To change a repeat, pick that good again: **Repeat** shows its current setting. **None** stops it. Each ally can receive at most 3 repeated goods.
 
 ![Repeated goods under the ally portraits](preview-allies.png)
 

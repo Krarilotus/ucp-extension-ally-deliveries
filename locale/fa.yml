@@ -9,6 +9,7 @@ ingame.monthly: ماهانه
 ingame.quarterly: فصلی
 ingame.yearly: سالانه
 ingame.tax: "%d%% مالیات در هر تکرار"
+ingame.full: "حداکثر %d تکرار برای هر متحد"
 ingame.failed_stock: "ارسال تکراری ناموفق (%s): موجودی کافی نیست"
 ingame.failed_room: "ارسال تکراری ناموفق (%s): جا کافی نیست"
 ingame.failed_ally: "ارسال تکراری ناموفق (%s): دیگر متحد نیست"

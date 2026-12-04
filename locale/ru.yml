@@ -9,6 +9,7 @@ ingame.monthly: Ежемесячно
 ingame.quarterly: Ежеквартально
 ingame.yearly: Ежегодно
 ingame.tax: "%d%% налог за повтор"
+ingame.full: "Макс. %d повтора на союзника"
 ingame.failed_stock: "Повторная отправка не удалась (%s): не хватает"
 ingame.failed_room: "Повторная отправка не удалась (%s): нет места"
 ingame.failed_ally: "Повторная отправка не удалась (%s): больше не союзники"

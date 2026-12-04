@@ -9,6 +9,7 @@ ingame.monthly: 每月
 ingame.quarterly: 每季
 ingame.yearly: 每年
 ingame.tax: "每次重复收%d%%税"
+ingame.full: "每个盟友最多%d种"
 ingame.failed_stock: "定期输送失败: %s不足"
 ingame.failed_room: "定期输送失败: 无空间存放%s"
 ingame.failed_ally: "定期输送%s失败: 已非盟友"

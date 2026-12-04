@@ -12,36 +12,43 @@ local GOODS_GM = 0x2e
 local SMALL_GOOD_ICON = 0x244      -- small icon of good 2, as drawn beside the ally portraits
 local FONT, COLOR = 0x12, 0xCCFAFF
 local BLEND = 0x14
-local ITEM_WIDTH = 12              -- MenuItem: type, x, y, width
+local ITEM_WIDTH, ITEM_HEIGHT = 12, 16 -- MenuItem: type, x, y, width, height
 local VK_LBUTTON = 0x01
 
 local CHOICES = { 0, 1, 3, 12 }
 local LABELS = { [0] = "none", [1] = "monthly", [3] = "quarterly", [12] = "yearly" }
 
--- Drop-down position inside the "Choose Goods" line, beside the native good and amount.
-local DX, DY, DW, ROW = 210, 10, 200, 14
-local ICON_STEP, ICONS_SHOWN = 25, 4
+-- Drop-down inside the "Choose Goods" line (96 high), beside the native good and amount and left
+-- of the thumbs; the field and the line below it centred vertically. The open list hangs below the field.
+local DX, DW, ROW, ARROW, LIST_GAP, LINE_GAP, LINE = 210, 206, 20, 20, 2, 5, 14
+local PANEL_HEIGHT = 96
+local MAX_GOODS = 3                -- repeated goods per ally
+local ICON_STEP = 25
 
 local menus = {}
 
 function menus.install(b, taxRate, ui)
   local R, input = ui.game.Rendering, ui.game.Input
   local readInteger = core.readInteger
-  local choice, open, shownFor, atX, atY, wasDown = 0, false, nil, nil, nil, false
+  local choice, open, shownFor, atX, atY, wasDown, full = 0, false, nil, nil, nil, false, false
   -- The left mouse button: the game reports no click outside its menu items, which closes the open list.
   pcall(ui.ffi.cdef, "short __stdcall GetAsyncKeyState(int vKey);")
   local user32 = ui.ffi.load("user32")
-  -- The game delivers a click on the "Choose Goods" line only inside its item, which is 1 wide: widened over the drop-down.
-  for _, item in ipairs(b.chooseGoods) do core.writeInteger(item + ITEM_WIDTH, DX + DW) end
+  local DY = (PANEL_HEIGHT - ROW - LINE_GAP - LINE) // 2
+  local LIST = ROW + LIST_GAP      -- list top below the field
+  -- The game delivers a click on the "Choose Goods" line only inside its item, which is 1 wide:
+  -- widened over the drop-down and heightened over its open list.
+  for _, item in ipairs(b.chooseGoods) do
+    core.writeInteger(item + ITEM_WIDTH, DX + DW)
+    core.writeInteger(item + ITEM_HEIGHT, DY + LIST + ROW * #CHOICES)
+  end
 
   local function localPlayer() return readInteger(b.pLocalPlayer) end
   local function selectedAlly() return readInteger(b.pAllyIds + 4 * readInteger(b.pAllySlot)) end
 
   local function label(s, x, y) R.renderTextToScreenConst(R.textManager, s, x, y, 0, COLOR, FONT, false, 0) end
-  local function box(l, t, r, bottom)
-    R.drawBlendedBlackBox(R.pencilRenderCore, l, t, r, bottom, BLEND)
-    R.drawBorderBox(R.pencilRenderCore, l, t, r, bottom, R.Colors.pGreyishYellow[0])
-  end
+  local function frame(l, t, r, bottom) R.drawBorderBox(R.pencilRenderCore, l, t, r, bottom, R.Colors.pGreyishYellow[0]) end
+  local function shade(l, t, r, bottom) R.drawBlendedBlackBox(R.pencilRenderCore, l, t, r, bottom, BLEND) end
   -- Menus draw shifted by the draw offset; the mouse is tested without it, as the game does.
   local function inside(x, y, w, h)
     x, y = x - readInteger(b.pDrawOffsetX), y - readInteger(b.pDrawOffsetY)
@@ -61,27 +68,43 @@ function menus.install(b, taxRate, ui)
     good = good + 1
     local player, ally = localPlayer(), selectedAlly()
     local key = ally * 100 + good
-    if key ~= shownFor then
-      local e = schedule.get(player, ally, good)
-      choice, open, shownFor = e and e.period or 0, false, key
-    end
+    local e = schedule.get(player, ally, good)
+    if key ~= shownFor then choice, open, shownFor = e and e.period or 0, false, key end
+    full = e == nil and #schedule.goods(player, ally) >= MAX_GOODS
 
     local hx, hy = x + DX, y + DY
     atX, atY = hx, hy
     local down = user32.GetAsyncKeyState(VK_LBUTTON) < 0
-    if open and down and not wasDown and not inside(hx, hy, DW, ROW * (#CHOICES + 1)) then open = false end
+    if open and down and not wasDown and not inside(hx, hy, DW, LIST + ROW * #CHOICES) then open = false end
     wasDown = down
-    box(hx, hy, hx + DW, hy + ROW)
-    label(text("repeat") .. ": " .. text(LABELS[choice]) .. " v", hx + 4, hy + 2)
-    if open then
+
+    -- The field: the current choice, and the arrow cell that opens the list.
+    shade(hx, hy, hx + DW, hy + ROW)
+    frame(hx, hy, hx + DW, hy + ROW)
+    label(text("repeat") .. ": " .. text(LABELS[choice]), hx + 6, hy + 4)
+    if not full then
+      shade(hx + DW - ARROW, hy, hx + DW, hy + ROW)
+      frame(hx + DW - ARROW, hy, hx + DW, hy + ROW)
+      label(open and "^" or "v", hx + DW - ARROW + 7, hy + 4)
+    end
+
+    local below = hy + ROW + LINE_GAP
+    if full then
+      label(string.format(text("full"), MAX_GOODS), hx + 6, below)
+    elseif open then
+      -- The list: one frame; the current choice on a darker band, the row under the mouse outlined.
+      local top = hy + LIST
+      shade(hx, top, hx + DW, top + ROW * #CHOICES)
+      shade(hx, top, hx + DW, top + ROW * #CHOICES)
       for i, period in ipairs(CHOICES) do
-        local oy = hy + ROW * i
-        box(hx, oy, hx + DW, oy + ROW)
-        if inside(hx, oy, DW, ROW) then R.drawBorderBox(R.pencilRenderCore, hx + 1, oy + 1, hx + DW - 1, oy + ROW - 1, R.Colors.pGreyishYellow[0]) end
-        label(text(LABELS[period]), hx + 4, oy + 2)
+        local oy = top + ROW * (i - 1)
+        if period == choice then shade(hx + 1, oy, hx + DW - 1, oy + ROW) end
+        if inside(hx, oy, DW, ROW) then frame(hx + 2, oy + 1, hx + DW - 2, oy + ROW - 1) end
+        label(text(LABELS[period]), hx + 10, oy + 4)
       end
+      frame(hx, top, hx + DW, top + ROW * #CHOICES)
     elseif taxRate > 0 then
-      label(string.format(text("tax"), taxRate), hx + 4, hy + ROW + 3)
+      label(string.format(text("tax"), taxRate), hx + 6, below)
     end
   end
 
@@ -89,13 +112,13 @@ function menus.install(b, taxRate, ui)
   local function panelClicked()
     if atX == nil then return end
     if not open then
-      open = inside(atX, atY, DW, ROW)
+      open = not full and inside(atX, atY, DW, ROW)
       return
     end
     open = false
     local good = readInteger(b.pSelectedGood) + 1
     for i, period in ipairs(CHOICES) do
-      if inside(atX, atY + ROW * i, DW, ROW) then setChoice(localPlayer(), selectedAlly(), good, period) end
+      if inside(atX, atY + LIST + ROW * (i - 1), DW, ROW) then setChoice(localPlayer(), selectedAlly(), good, period) end
     end
   end
 
@@ -113,10 +136,6 @@ function menus.install(b, taxRate, ui)
     local goods = schedule.goods(localPlayer(), ally)
     local x, y = R.ButtonState.x, R.ButtonState.y + R.ButtonState.height + 2
     for i, good in ipairs(goods) do
-      if i > ICONS_SHOWN then
-        label("+" .. (#goods - ICONS_SHOWN), x + ICON_STEP * ICONS_SHOWN, y + 4)
-        break
-      end
       R.renderGM(R.textureRenderCore, GOODS_GM, SMALL_GOOD_ICON + good - 2, x + ICON_STEP * (i - 1), y)
     end
   end
@@ -142,7 +161,7 @@ function menus.install(b, taxRate, ui)
       if good > -1 and amount > 0 then
         local player, ally = localPlayer(), selectedAlly()
         if choice == 0 then schedule.remove(player, ally, good + 1)
-        else schedule.set(player, ally, good + 1, amount, choice) end
+        elseif not full then schedule.set(player, ally, good + 1, amount, choice) end
       end
     end
     return action(param)

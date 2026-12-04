@@ -9,6 +9,7 @@ ingame.monthly: Havonta
 ingame.quarterly: Negyedévente
 ingame.yearly: Évente
 ingame.tax: "%d%% adó ismétlésenként"
+ingame.full: "Max. %d ismétlés/szövetséges"
 ingame.failed_stock: "Ismétlődő szállítás sikertelen (%s): nincs elég"
 ingame.failed_room: "Ismétlődő szállítás sikertelen (%s): nincs hely"
 ingame.failed_ally: "Ismétlődő szállítás sikertelen (%s): már nem szövetséges"

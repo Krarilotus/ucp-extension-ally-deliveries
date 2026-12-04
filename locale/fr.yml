@@ -9,6 +9,7 @@ ingame.monthly: Mensuel
 ingame.quarterly: Trimestriel
 ingame.yearly: Annuel
 ingame.tax: "%d%% de taxe par répétition"
+ingame.full: "Max. %d répétitions par allié"
 ingame.failed_stock: "Envoi répété échoué (%s) : stock insuffisant"
 ingame.failed_room: "Envoi répété échoué (%s) : plus de place"
 ingame.failed_ally: "Envoi répété échoué (%s) : plus allié"

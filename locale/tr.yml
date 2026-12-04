@@ -9,6 +9,7 @@ ingame.monthly: Aylık
 ingame.quarterly: 3 Aylık
 ingame.yearly: Yıllık
 ingame.tax: "Her tekrarda %d%% vergi"
+ingame.full: "En çok %d tekrar/müttefik"
 ingame.failed_stock: "Tekrarlı teslimat başarısız (%s): yeterli stok yok"
 ingame.failed_room: "Tekrarlı teslimat başarısız (%s): yer yok"
 ingame.failed_ally: "Tekrarlı teslimat başarısız (%s): artık müttefik değil"

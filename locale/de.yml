@@ -9,6 +9,7 @@ ingame.monthly: Monatlich
 ingame.quarterly: Quartalsweise
 ingame.yearly: Jährlich
 ingame.tax: "%d%% Steuer je Wiederholung"
+ingame.full: "Max. %d Turnusse je Verbündeten"
 ingame.failed_stock: "Wiederholte Lieferung fehlgeschlagen: nicht genug %s"
 ingame.failed_room: "Wiederholte Lieferung fehlgeschlagen: kein Platz für %s"
 ingame.failed_ally: "Wiederholte Lieferung (%s) fehlgeschlagen: kein Verbündeter mehr"
