@@ -1,0 +1,28 @@
+meta:
+  version: 1.0.0
+options:
+- display: GroupBox
+  category:
+  - '{{category}}'
+  header: '{{group}}'
+  text: '{{group_descr}}'
+  hasHeader: true
+  children:
+  - url: ally-deliveries.enabled
+    name: ally-deliveries-enabled
+    text: '{{enabled}}'
+    display: Switch
+    contents:
+      type: boolean
+      value: true
+  - url: ally-deliveries.tax
+    name: ally-deliveries-tax
+    text: '{{tax}}'
+    display: Slider
+    enabled: ally-deliveries.enabled
+    contents:
+      type: number
+      value: 0
+      min: 0
+      max: 100
+      step: 1

@@ -1,0 +1,13 @@
+name: ally-deliveries
+display-name: "Ally Deliveries"
+author: Krarilotus
+version: 1.0.0
+type: module
+meta:
+  version: 1.0.0
+dependencies:
+  framework: ^3.0.8
+  ui: ^1.0.0
+  cffi: ^1.0.0
+  chat: ^1.0.0
+  map-extensions: ^1.0.0

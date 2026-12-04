@@ -1,0 +1,14 @@
+category: Ally Deliveries
+group: Repeated deliveries
+group_descr: Send goods to an ally every month, quarter or year from the Send Goods menu.
+enabled: Repeated deliveries
+tax: Delivery tax (%) on each repeat
+ingame.repeat: Repeat
+ingame.none: None
+ingame.monthly: Monthly
+ingame.quarterly: Quarterly
+ingame.yearly: Yearly
+ingame.tax: "%d%% tax on each repeat"
+ingame.failed_stock: "Repeated delivery failed: not enough %s"
+ingame.failed_room: "Repeated delivery failed: no room for %s"
+ingame.failed_ally: "Repeated delivery of %s failed: no longer allied"

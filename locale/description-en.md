@@ -1,0 +1,17 @@
+# Ally Deliveries
+
+Send goods to an ally again and again without clicking each time.
+
+In the Allies menu, open **Send Goods**, pick a good and an amount, choose **Monthly**, **Quarterly** or **Yearly** under **Repeat**, and confirm with the thumbs-up. This first delivery goes out at once. The next ones follow every month, quarter or year.
+
+![Send Goods with the Repeat choice](preview-send.png)
+
+The goods you send repeatedly show as small icons under each ally's portrait. To change a repeat, pick that good again: **Repeat** shows its current setting. **None** stops it.
+
+![Repeated goods under the ally portraits](preview-allies.png)
+
+If a delivery cannot be sent, for example because you lack the goods, a short message appears in the message line.
+
+**Delivery tax:** each repeat loses this share of its goods on the way, rounded up to whole goods. The first delivery is free.
+
+Repeated deliveries are kept in saved games and work in multiplayer.
