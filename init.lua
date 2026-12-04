@@ -30,6 +30,9 @@ function exports:enable(config)
     log(ERROR, "Ally Deliveries: repeated deliveries are off, game code not found: " .. missing)
     return
   end
+  if b.quiet == nil then
+    log(ERROR, "Ally Deliveries: repeats keep the native voice and chat lines, game code not found: " .. b.quietMissing)
+  end
 
   modules["map-extensions"]:registerSection("ally-deliveries", {
     initialize = function() schedule.reset() end,

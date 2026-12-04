@@ -1,7 +1,9 @@
 -- Monthly sending of repeated deliveries through the game's send-goods command (0x71, type 2),
 -- and the delivery tax applied where that command executes.
--- A taxed repeat carries (rate + 1) in bits 24-30 of the command's amount, so every peer and
--- every replay applies the sender's own rate.
+-- Every repeat carries (rate + 1) in bits 24-30 of the command's amount, so every peer and
+-- every replay applies the sender's own rate and tells repeats from manual sends.
+-- A repeat skips the AI receiver's spoken thanks and the sender's native chat lines; the sender
+-- gets one chat line per ally and month instead.
 
 local schedule = require("deliveries.schedule")
 local text = require("deliveries.text")
@@ -29,6 +31,21 @@ function send.install(b, taxRate, goodName)
     modules.chat:fireChatEvent(string.format(text(key), goodName(good)), ally, 0)
   end
 
+  -- Nonzero while the executor runs a repeat; the QUIET sites jump past their code then.
+  local repeating = core.allocate(4, true)
+  local quiet = b.quiet
+  if quiet then
+    local function skipWhileRepeating(at, size, to)
+      core.insertCode(at, size, {
+        0x83, 0x3D, repeating, 0x00, -- cmp dword [repeating], 0
+        0x74, 0x05,                  -- je to the native code
+        core.jmpTo(to),
+      }, nil, "after")
+    end
+    skipWhileRepeating(quiet.thanks, 9, quiet.thanksEnd)
+    skipWhileRepeating(quiet.sentLines, 6, quiet.sentLinesEnd)
+  end
+
   -- The checks of the native thumbs-up, then the same command it queues.
   local function deliver(player, ally, good, amount, allied)
     local stockGood = good == PITCH_SENT and PITCH or good
@@ -41,13 +58,13 @@ function send.install(b, taxRate, goodName)
       if room <= 0 then return notify(ally, good, "failed_room") end
       if room < amount then amount = room end
     end
-    if taxRate > 0 then amount = amount | ((taxRate + 1) << TAX_SHIFT) end
     core.writeInteger(b.pType, SEND_TYPE)
     core.writeInteger(b.pAlly, ally)
     core.writeInteger(b.pGood, good)
-    core.writeInteger(b.pCommandAmount, amount)
+    core.writeInteger(b.pCommandAmount, amount | ((taxRate + 1) << TAX_SHIFT))
     core.writeInteger(b.pSender, player)
     queue(b.queueThis, SEND_GOODS_COMMAND)
+    return true
   end
 
   local function onMonth()
@@ -58,12 +75,16 @@ function send.install(b, taxRate, goodName)
     local current = {}
     for i = 0, readInteger(b.pAlliesCount) - 1 do current[readInteger(b.pAllyIds + 4 * i)] = true end
     for ally, goods in pairs(allies) do
+      local sent = {}
       for good, e in pairs(goods) do
         e.elapsed = e.elapsed + 1
         if e.elapsed >= e.period then
           e.elapsed = 0
-          deliver(player, ally, good, e.amount, current[ally])
+          if deliver(player, ally, good, e.amount, current[ally]) then sent[#sent + 1] = goodName(good) end
         end
+      end
+      if quiet and #sent > 0 then
+        modules.chat:fireChatEvent(string.format(text("sent"), table.concat(sent, ", ")), ally, 0)
       end
     end
   end
@@ -88,7 +109,9 @@ function send.install(b, taxRate, goodName)
     if rate == 0 then return executor(receiver, good, amount, sender) end
     amount = amount & AMOUNT_MASK
     local tax = math.min(amount, (amount * (rate - 1) + 99) // 100)
+    core.writeInteger(repeating, 1)
     local result = executor(receiver, good, amount - tax, sender)
+    core.writeInteger(repeating, 0)
     if tax > 0 then
       if good == GOLD then
         local address = goldAddress(sender)

@@ -29,6 +29,14 @@ local PATTERNS = {
   drawOffset = "2B 15 ? ? ? ? 8B C6 2B 05 ? ? ? ? 68 C8 00 00 00",
 }
 
+-- Sites skipped while a repeated delivery executes. Without them repeats keep the native lines.
+local QUIET = {
+  -- an AI receiver's spoken thanks: its 20-minute cooldown check, then the speech call
+  thanks = "81 FA 80 4F 12 00 72 13 6A 0F 56 53 B9 ? ? ? ? A3 ? ? ? ? E8",
+  -- the sender's chat lines inside the executor
+  sentLines = "3B 35 ? ? ? ? 75 68 6A 02 68 FE 00 00 00 B9",
+}
+
 -- The "Choose Goods" line of the Send Goods and Request Goods menus: a MenuItem in .data
 -- (type, x 24, y 288, width 1, height 96, the menu's handler, id 0x28), twice.
 local CHOOSE_GOODS = "03 00 00 02 18 00 00 00 20 01 00 00 01 00 00 00 60 00 00 00 00 00 00 00 28 00 00 00"
@@ -63,13 +71,23 @@ local function rel(callAddress)
   return (callAddress + 5 + core.readInteger(callAddress + 1)) & 0xFFFFFFFF
 end
 
-local function resolve()
+local function scan(patterns)
   local a = {}
-  for name, pattern in pairs(PATTERNS) do
+  for name, pattern in pairs(patterns) do
     local ok, address = pcall(core.AOBScan, pattern)
     if not ok or address == nil then return nil, name end
     a[name] = address
   end
+  return a
+end
+
+-- Target of the short conditional jump at jcc.
+local function shortTarget(jcc) return jcc + 2 + core.readByte(jcc + 1) end
+
+local function resolve()
+  local a, missing = scan(PATTERNS)
+  if a == nil then return nil, missing end
+  local q, quietMissing = scan(QUIET)
 
   local chooseGoods = chooseGoodsItems()
   if chooseGoods == nil then return nil, "chooseGoods" end
@@ -107,6 +125,13 @@ local function resolve()
     chooseGoods = chooseGoods,
     pDrawOffsetX = core.readInteger(a.drawOffset + 10),
     pDrawOffsetY = core.readInteger(a.drawOffset + 2),
+    quiet = q and {
+      thanks = q.thanks + 8,
+      thanksEnd = shortTarget(q.thanks + 6),
+      sentLines = q.sentLines,
+      sentLinesEnd = shortTarget(q.sentLines + 6),
+    },
+    quietMissing = quietMissing,
   }
 end
 
