@@ -46,17 +46,23 @@ function send.install(b, taxRate, goodName)
     skipWhileRepeating(quiet.sentLines, 6, quiet.sentLinesEnd)
   end
 
-  -- The checks of the native thumbs-up, then the same command it queues.
+  -- What the sender has of a good now.
+  local function available(player, good)
+    if good == GOLD then return readInteger(goldAddress(player)) end
+    return stockOf(player, good == PITCH_SENT and PITCH or good)
+  end
+
+  -- The checks of the native thumbs-up, then the same command it queues. Sends at most what the
+  -- sender has and the ally has room for; returns the amount sent.
   local function deliver(player, ally, good, amount, allied)
-    local stockGood = good == PITCH_SENT and PITCH or good
     if not allied then return notify(ally, good, "failed_ally") end
-    if good == GOLD then
-      if readInteger(goldAddress(player)) < amount then return notify(ally, good, "failed_stock") end
-    else
-      local room = signed(capacity(b.capacityThis, ally, stockGood))
-      if stockOf(player, stockGood) < amount then return notify(ally, good, "failed_stock") end
+    local have = available(player, good)
+    if have <= 0 then return notify(ally, good, "failed_stock") end
+    amount = math.min(amount, have)
+    if good ~= GOLD then
+      local room = signed(capacity(b.capacityThis, ally, good == PITCH_SENT and PITCH or good))
       if room <= 0 then return notify(ally, good, "failed_room") end
-      if room < amount then amount = room end
+      amount = math.min(amount, room)
     end
     core.writeInteger(b.pType, SEND_TYPE)
     core.writeInteger(b.pAlly, ally)
@@ -64,7 +70,7 @@ function send.install(b, taxRate, goodName)
     core.writeInteger(b.pCommandAmount, amount | ((taxRate + 1) << TAX_SHIFT))
     core.writeInteger(b.pSender, player)
     queue(b.queueThis, SEND_GOODS_COMMAND)
-    return true
+    return amount
   end
 
   local function onMonth()
@@ -80,7 +86,8 @@ function send.install(b, taxRate, goodName)
         e.elapsed = e.elapsed + 1
         if e.elapsed >= e.period then
           e.elapsed = 0
-          if deliver(player, ally, good, e.amount, current[ally]) then sent[#sent + 1] = goodName(good) end
+          local amount = deliver(player, ally, good, e.amount, current[ally])
+          if amount then sent[#sent + 1] = amount .. " " .. goodName(good) end
         end
       end
       if quiet and #sent > 0 then
@@ -107,7 +114,9 @@ function send.install(b, taxRate, goodName)
   executor = core.hookCode(function(receiver, good, amount, sender)
     local rate = amount > 0 and (amount >> TAX_SHIFT) & 0x7F or 0
     if rate == 0 then return executor(receiver, good, amount, sender) end
-    amount = amount & AMOUNT_MASK
+    -- the sender's stock can shrink between queueing and execution: send and tax only what is there
+    amount = math.min(amount & AMOUNT_MASK, math.max(0, available(sender, good)))
+    if amount == 0 then return 0 end
     local tax = math.min(amount, (amount * (rate - 1) + 99) // 100)
     core.writeInteger(repeating, 1)
     local result = executor(receiver, good, amount - tax, sender)
