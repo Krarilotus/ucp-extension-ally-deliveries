@@ -87,7 +87,7 @@ local function shortTarget(jcc) return jcc + 2 + core.readByte(jcc + 1) end
 local function resolve()
   local a, missing = scan(PATTERNS)
   if a == nil then return nil, missing end
-  local q, quietMissing = scan(QUIET)
+  local quiet, quietMissing = scan(QUIET)
 
   local chooseGoods = chooseGoodsItems()
   if chooseGoods == nil then return nil, "chooseGoods" end
@@ -125,11 +125,11 @@ local function resolve()
     chooseGoods = chooseGoods,
     pDrawOffsetX = core.readInteger(a.drawOffset + 10),
     pDrawOffsetY = core.readInteger(a.drawOffset + 2),
-    quiet = q and {
-      thanks = q.thanks + 8,
-      thanksEnd = shortTarget(q.thanks + 6),
-      sentLines = q.sentLines,
-      sentLinesEnd = shortTarget(q.sentLines + 6),
+    quiet = quiet and {
+      thanks = quiet.thanks + 8,
+      thanksEnd = shortTarget(quiet.thanks + 6),
+      sentLines = quiet.sentLines,
+      sentLinesEnd = shortTarget(quiet.sentLines + 6),
     },
     quietMissing = quietMissing,
   }
