@@ -3,7 +3,8 @@ meta:
 options:
 - display: GroupBox
   category:
-  - '{{category}}'
+  - '{{qol}}'
+  - '{{cat_economy_controls}}'
   header: '{{group}}'
   text: '{{group_descr}}'
   hasHeader: true
