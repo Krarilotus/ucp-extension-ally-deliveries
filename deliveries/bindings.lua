@@ -37,6 +37,12 @@ local QUIET = {
   sentLines = "3B 35 ? ? ? ? 75 68 6A 02 68 FE 00 00 00 B9",
 }
 
+-- The Send Goods menu, for the 1 button in its amount row. Without it the row keeps the native buttons.
+local AMOUNT_ROW = {
+  -- registration of the Send Goods modal (0x7c): its menu, then its render function
+  sendMenu = "68 ? ? ? ? 68 ? ? ? ? 50 68 00 02 00 00 68 98 01 00 00 68 58 02 00 00 6A FF 6A FF 6A 7C B9",
+}
+
 -- The "Choose Goods" line of the Send Goods and Request Goods menus: a MenuItem in .data
 -- (type, x 24, y 288, width 1, height 96, the menu's handler, id 0x28), twice.
 local CHOOSE_GOODS = "03 00 00 02 18 00 00 00 20 01 00 00 01 00 00 00 60 00 00 00 00 00 00 00 28 00 00 00"
@@ -88,6 +94,7 @@ local function resolve()
   local a, missing = scan(PATTERNS)
   if a == nil then return nil, missing end
   local quiet, quietMissing = scan(QUIET)
+  local row, rowMissing = scan(AMOUNT_ROW)
 
   local chooseGoods = chooseGoodsItems()
   if chooseGoods == nil then return nil, "chooseGoods" end
@@ -132,6 +139,8 @@ local function resolve()
       sentLinesEnd = shortTarget(quiet.sentLines + 6),
     },
     quietMissing = quietMissing,
+    sendMenu = row and core.readInteger(row.sendMenu + 1),
+    sendMenuMissing = rowMissing,
   }
 end
 

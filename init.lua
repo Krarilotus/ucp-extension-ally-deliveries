@@ -33,6 +33,9 @@ function exports:enable(config)
   if b.quiet == nil then
     log(ERROR, "Ally Deliveries: repeats keep the native voice and chat lines, game code not found: " .. b.quietMissing)
   end
+  if b.sendMenu == nil then
+    log(ERROR, "Ally Deliveries: Send Goods has no 1 button, game code not found: " .. b.sendMenuMissing)
+  end
 
   modules["map-extensions"]:registerSection("ally-deliveries", {
     initialize = function() schedule.reset() end,
