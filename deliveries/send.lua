@@ -54,8 +54,7 @@ function send.install(b, taxRate, goodName)
 
   -- The checks of the native thumbs-up, then the same command it queues. Sends at most what the
   -- sender has and the ally has room for; returns the amount sent.
-  local function deliver(player, ally, good, amount, allied)
-    if not allied then return notify(ally, good, "failed_ally") end
+  local function deliver(player, ally, good, amount)
     local have = available(player, good)
     if have <= 0 then return notify(ally, good, "failed_stock") end
     amount = math.min(amount, have)
@@ -80,13 +79,21 @@ function send.install(b, taxRate, goodName)
     recalculateAllies()
     local current = {}
     for i = 0, readInteger(b.pAlliesCount) - 1 do current[readInteger(b.pAllyIds + 4 * i)] = true end
+    -- The native list holds the team members still in the game with a living lord: the repeats to
+    -- a defeated or departed ally end.
+    for ally, goods in pairs(allies) do
+      if not current[ally] then
+        for good in pairs(goods) do notify(ally, good, "ended_ally") end
+        allies[ally] = nil
+      end
+    end
     for ally, goods in pairs(allies) do
       local sent = {}
       for good, e in pairs(goods) do
         e.elapsed = e.elapsed + 1
         if e.elapsed >= e.period then
           e.elapsed = 0
-          local amount = deliver(player, ally, good, e.amount, current[ally])
+          local amount = deliver(player, ally, good, e.amount)
           if amount then sent[#sent + 1] = amount .. " " .. goodName(good) end
         end
       end

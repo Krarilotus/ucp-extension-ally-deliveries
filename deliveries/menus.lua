@@ -39,6 +39,14 @@ local SYMBOL = {
 local MAX_GOODS = 3                -- repeated goods per ally
 local ICON_STEP = 25
 
+-- The Send Goods amount row: the native 5, 10, 25, 100 and 500 buttons, by their params. A copy of
+-- the 5 button with its own param adds 1; the six buttons are spaced equally up to the 500.
+local AMOUNT_ROW = { 0x35, 0x32, 0x33, 0x34, 0x36 }
+local AMOUNT_ONE = 0x37
+local ROW_LEFT, ROW_STEP = 100, 77
+local ONE_X, ONE_Y, ONE_COLOR, ONE_FONT = 0x16, 0x10, 0xB8EEFB, 0x11 -- as the native amount numbers
+local ITEM_SIZE, ITEM_X, ITEM_PARAM, LAST_ENTRY = 0x50, 4, 0x18, 0x66
+
 local menus = {}
 
 function menus.install(b, taxRate, ui)
@@ -53,6 +61,31 @@ function menus.install(b, taxRate, ui)
   -- The game delivers a click on the "Choose Goods" line only inside its item, which is 1 wide:
   -- widened over the field.
   for _, item in ipairs(b.chooseGoods) do core.writeInteger(item + ITEM_WIDTH, DX + DW) end
+
+  -- The Send Goods items again with the 1 button before the 5, set up by the game's Menu constructor.
+  local function addAmountOne(menu)
+    local items = readInteger(menu)
+    local count, row = 0, nil
+    while readInteger(items + ITEM_SIZE * count) ~= LAST_ENTRY do
+      if readInteger(items + ITEM_SIZE * count + ITEM_PARAM) == AMOUNT_ROW[1] then row = count end
+      count = count + 1
+    end
+    for i, param in ipairs(AMOUNT_ROW) do
+      if row == nil or readInteger(items + ITEM_SIZE * (row + i - 1) + ITEM_PARAM) ~= param then
+        return log(ERROR, "Ally Deliveries: the Send Goods amount row is not the native one, no 1 button")
+      end
+    end
+    local copy = core.allocate(ITEM_SIZE * (count + 2))
+    core.copyMemory(copy, items, ITEM_SIZE * (row + 1))
+    core.copyMemory(copy + ITEM_SIZE * (row + 1), items + ITEM_SIZE * row, ITEM_SIZE * (count + 1 - row))
+    core.writeInteger(copy + ITEM_SIZE * row + ITEM_PARAM, AMOUNT_ONE)
+    for i = 0, #AMOUNT_ROW do core.writeInteger(copy + ITEM_SIZE * (row + i) + ITEM_X, ROW_LEFT + ROW_STEP * i) end
+    ui.game.UI.Menu(ui.ffi.cast("Menu *", menu), ui.ffi.cast("MenuItem *", copy))
+  end
+  if b.sendMenu then
+    local ok, err = pcall(addAmountOne, b.sendMenu)
+    if not ok then log(ERROR, "send menu: " .. tostring(err)) end
+  end
 
   local function localPlayer() return readInteger(b.pLocalPlayer) end
   local function selectedAlly() return readInteger(b.pAllyIds + 4 * readInteger(b.pAllySlot)) end
@@ -149,6 +182,12 @@ function menus.install(b, taxRate, ui)
 
   local sendRender
   sendRender = core.hookCode(function(param)
+    if param == AMOUNT_ONE then
+      local x, y = R.ButtonState.x, R.ButtonState.y
+      local result = sendRender(param)
+      R.renderNumber2(R.textManager, 1, x + ONE_X, y + ONE_Y, 0, ONE_COLOR, 0, ONE_FONT, false, 0)
+      return result
+    end
     if param ~= SEND_PANEL or readInteger(b.pModal) == REQUEST_MENU then return sendRender(param) end
     local result = sendRender(param)
     local ok, err = pcall(dropDown, R.ButtonState.x, R.ButtonState.y)
@@ -178,6 +217,11 @@ function menus.install(b, taxRate, ui)
   -- Thumbs-up in Send Goods: the native send runs unchanged; the chosen repeat is stored with it.
   local action
   action = core.hookCode(function(param)
+    -- The native amount buttons add their amount; the native code has no case for this one.
+    if param == AMOUNT_ONE then
+      core.writeInteger(b.pAmount, readInteger(b.pAmount) + 1)
+      return 0
+    end
     if param == SEND_PANEL and readInteger(b.pModal) ~= REQUEST_MENU then
       local ok, err = pcall(panelClicked)
       if not ok then log(ERROR, "send menu: " .. tostring(err)) end
