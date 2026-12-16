@@ -53,9 +53,10 @@ function send.install(b, taxRate, goodName)
   end
 
   -- The checks of the native thumbs-up, then the same command it queues. Sends at most what the
-  -- sender has and the ally has room for; returns the amount sent.
-  local function deliver(player, ally, good, amount)
-    local have = available(player, good)
+  -- sender has left after this month's earlier sends (queued counts them per good) and the ally
+  -- has room for; returns the amount sent.
+  local function deliver(player, ally, good, amount, queued)
+    local have = available(player, good) - (queued[good] or 0)
     if have <= 0 then return notify(ally, good, "failed_stock") end
     amount = math.min(amount, have)
     if good ~= GOLD then
@@ -69,6 +70,7 @@ function send.install(b, taxRate, goodName)
     core.writeInteger(b.pCommandAmount, amount | ((taxRate + 1) << TAX_SHIFT))
     core.writeInteger(b.pSender, player)
     queue(b.queueThis, SEND_GOODS_COMMAND)
+    queued[good] = (queued[good] or 0) + amount
     return amount
   end
 
@@ -87,13 +89,14 @@ function send.install(b, taxRate, goodName)
         allies[ally] = nil
       end
     end
+    local queued = {}
     for ally, goods in pairs(allies) do
       local sent = {}
       for good, e in pairs(goods) do
         e.elapsed = e.elapsed + 1
         if e.elapsed >= e.period then
           e.elapsed = 0
-          local amount = deliver(player, ally, good, e.amount)
+          local amount = deliver(player, ally, good, e.amount, queued)
           if amount then sent[#sent + 1] = amount .. " " .. goodName(good) end
         end
       end

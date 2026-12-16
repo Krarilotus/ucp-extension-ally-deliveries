@@ -16,4 +16,5 @@ Uses UI for drawing, Chat for the message line and Map Extensions for saved game
 
 ## Release notes
 
+- 1.0.4: several allies sent the same good in one month share what the sender has; each message line names what was sent.
 - 1.0.2: sorted under Quality of Life > Economy controls; repeats to a defeated or departed ally end at the next month; a 1 amount button in Send Goods.
